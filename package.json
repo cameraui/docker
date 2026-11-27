@@ -11,6 +11,6 @@
     "audit": "npm audit fix --min-release-age=0"
   },
   "devDependencies": {
-    "updates": "^20.0.1"
+    "updates": "^20.0.2"
   }
 }
