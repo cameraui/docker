@@ -140,3 +140,19 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
+
+  discord:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Post to Discord
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
+          REPO_IS_PUBLIC: "true"
+        run: node .github/scripts/discord-release.mjs docker "Docker image" "${GITHUB_REF_NAME#v}" https://docs.cameraui.com/install/updating
