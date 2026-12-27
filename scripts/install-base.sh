@@ -13,6 +13,8 @@ rm -f /etc/apt/apt.conf.d/docker-clean
 echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
 
 apt-get update
+# Base images (the CUDA ones especially) are refreshed rarely: pick up current security fixes.
+apt-get -y -o Dpkg::Options::=--force-confold upgrade
 apt-get install -y --no-install-recommends \
     ca-certificates curl wget gnupg xz-utils \
     tzdata locales \

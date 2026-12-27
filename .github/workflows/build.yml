@@ -1,6 +1,8 @@
 name: Build & Push Image
 
 on:
+  schedule:
+    - cron: "17 4 * * 2" # weekly rebuild of the floating tags for Ubuntu security updates
   workflow_dispatch:
     inputs:
       push:
@@ -66,7 +68,7 @@ jobs:
       - name: Decide whether to push
         id: mode
         run: |
-          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.push }}" = "true" ]; then
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.push }}" = "true" ]; then
             echo "push=true" >> "$GITHUB_OUTPUT"
           else
             echo "push=false" >> "$GITHUB_OUTPUT"
@@ -80,6 +82,7 @@ jobs:
       - name: Resolve launcher version
         id: version
         run: |
+          echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "push" ]; then
             RAW="${GITHUB_REF_NAME#v}"
             VERSION="$RAW"
@@ -124,6 +127,7 @@ jobs:
           build-args: |
             BASE_IMAGE=${{ matrix.base }}
             FLAVOR=${{ matrix.flavor }}
+            BASE_REFRESH=${{ steps.version.outputs.week }}
             CAMERA_UI_VERSION=${{ steps.version.outputs.version }}
             CAMERAUI_CACHE_BUST=${{ steps.version.outputs.version == 'latest' && format('{0}-{1}', github.run_id, github.run_attempt) || '' }}
           tags: ${{ steps.tags.outputs.tags }}

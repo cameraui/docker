@@ -41,8 +41,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
 COPY scripts/ /opt/build/scripts/
 
 # 1) base runtime (node, python, mDNS, ffmpeg/VA libs, s6)
+# CI sets this to the ISO week, so the upgraded base layer is never reused from cache for long.
+ARG BASE_REFRESH=
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    BASE_REFRESH="${BASE_REFRESH}" \
     NODE_VERSION="${NODE_VERSION}" \
     S6_OVERLAY_VERSION="${S6_OVERLAY_VERSION}" \
     TARGETARCH="${TARGETARCH}" \
